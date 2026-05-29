@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>字母愛好調查</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 100%; }
+        select { width: 100%; padding: 10px; margin: 20px 0; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+        button { background-color: #4CAF50; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 4px; cursor: pointer; width: 100%; }
+        button:hover { background-color: #45a049; }
+        #message { margin-top: 15px; font-weight: bold; color: green; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>📢 線上趣味調查</h2>
+    <p>請從下方下拉選單中，選出你最喜歡的英文字母：</p>
+    
+    <!-- 問卷表單 -->
+    <form id="quizForm">
+        <label for="letterSelect">你最喜歡哪個字母？</label>
+        <select id="letterSelect" required>
+            <!-- 這裡會用 JavaScript 自動生成 A-Z -->
+        </select>
+        <button type="submit">送出答案</button>
+    </form>
+    
+    <div id="message"></div>
+</div>
+
+<script>
+    // 1. 自動生成 A 到 Z 的下拉選單選項
+    const selectHtml = document.getElementById('letterSelect');
+    // 預設提示字
+    selectHtml.innerHTML = '<option value="" disabled selected>-- 請選擇 --</option>';
+    for (let i = 65; i <= 90; i++) {
+        const letter = String.fromCharCode(i);
+        selectHtml.innerHTML += `<option value="${letter}">${letter}</option>`;
+    }
+
+    // 2. 監聽表單送出事件
+    document.getElementById('quizForm').addEventListener('submit', function(e) {
+        e.preventDefault(); // 阻止網頁跳轉
+        
+        const selectedLetter = document.getElementById('letterSelect').value;
+        const msgDiv = document.getElementById('message');
+        
+        // 🔴【請在此處替換成你的 Google 表單資訊】🔴
+        const formUrl = "https://docs.google.com/forms/d/e/1FAIpQLSelQEzvAfH8MAwiGFwSkmFfrVpSffOae4OCMPrp8p0Y2i0S3g/formResponse"; 
+        const entryId = "entry.1705799942"; // 這裡改成你的欄位ID
+        
+        // 封裝要傳送的資料
+        const formData = new FormData();
+        formData.append(entryId, selectedLetter);
+
+        msgDiv.innerText = "傳送中...";
+
+        // 利用 fetch 發送資料到 Google 表單 (使用 no-cors 模式繞過跨網域限制)
+        fetch(formUrl, {
+            method: 'POST',
+            body: formData,
+            mode: 'no-cors' 
+        })
+        .then(() => {
+            msgDiv.style.color = "green";
+            msgDiv.innerText = "🎉 感謝填寫！答案已成功送出。";
+            document.getElementById('quizForm').reset();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            msgDiv.style.color = "red";
+            msgDiv.innerText = "❌ 傳送失敗，請稍後再試。";
+        });
+    });
+</script>
+
+</body>
+</html>
